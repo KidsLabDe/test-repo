@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>VALDORA</title>
+<meta name="claude:search" content="VALDORA ist ein Open-World-Fahrspiel für den Browser. Mit einem GT3 RS geht es über nasse Bergpässe, durch Wälder, um einen Alpensee und in eine Hafenstadt mit Verkehr, Fußgängern und Polizei. Spielbar mit Tastatur, Gamepad und Touch, mit Rennen, Kurierfahrten, Drift-Wertung, Garage, Karte und Wetter.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0d1418">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body data-screen="load">
+<canvas id="world" aria-label="Spielwelt"></canvas>
+
+<div id="hud">
+  <div id="where"><b id="place"></b><span id="clock"></span></div>
+  <div id="wallet"><b id="cash">0 €</b><div id="stars" class="off" aria-label="Fahndungsstufe"></div></div>
+  <div id="mission" class="off"><span id="mn"></span><b id="mb"></b><div><span id="mr0"></span><i id="mv0"></i></div><div><span id="mr1"></span><i id="mv1"></i></div></div>
+  <canvas id="mm" aria-label="Umgebungskarte"></canvas>
+  <canvas id="ta" aria-label="Tachometer"></canvas>
+  <div id="driftbox" class="off"><b id="dpts">0</b><span id="dmul">×1</span></div>
+  <div id="prompt" class="off" role="button"><kbd id="pkey">F</kbd><span id="pt"></span></div>
+  <div id="bustbar" class="off"><span>Festnahme</span><i></i></div>
+  <div id="toast" role="status"><b id="t1"></b><span id="t2"></span></div>
+  <div id="banner"><b id="b1"></b><span id="b2"></span></div>
+  <div id="area"></div>
+  <div id="count"></div>
+</div>
+
+<div id="touch">
+  <div id="steer"><i></i><em></em></div>
+  <div id="stick"><i></i><em></em></div>
+  <div id="arrows"><button data-arrow="-1" aria-label="Links"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-arrow="1" aria-label="Rechts"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div id="pedals"><button data-hold="hb" class="sm" aria-label="Handbremse">Hand&shy;bremse</button><button data-hold="brk" class="brk" aria-label="Bremse">Bremse</button><button data-hold="thr" class="gas" aria-label="Gas">Gas</button></div>
+  <div id="footbtn"><button data-tap="hb">Sprung</button><button data-hold="run">Rennen</button></div>
+  <div id="topbtn">
+    <button data-tap="use" aria-label="Ein- oder aussteigen"><svg viewBox="0 0 24 24"><path d="M5 21V4l9-1v19zM14 6h5v13h-5M11 12v1"/></svg></button>
+    <button data-hold="horn" aria-label="Hupe"><svg viewBox="0 0 24 24"><path d="M4 10h4l8-5v14l-8-5H4zM19 9v6"/></svg></button>
+    <button data-tap="reset" aria-label="Auto aufrichten"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4"/></svg></button>
+    <button data-tap="cam" aria-label="Kamera"><svg viewBox="0 0 24 24"><path d="M4 7h4l2-2h4l2 2h4v12H4zM12 16a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z"/></svg></button>
+    <button data-tap="map" aria-label="Karte"><svg viewBox="0 0 24 24"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2zM9 4v14M15 6v14"/></svg></button>
+    <button data-tap="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  </div>
+</div>
+
+<main id="menu">
+  <h1>VALDORA</h1>
+  <p>Bergpass, Hafenstadt, Rennstrecke. Fahr, wohin du willst.</p>
+  <nav>
+    <button class="btn pri" data-go="play">Losfahren</button>
+    <button class="btn" data-go="garage">Garage</button>
+    <button class="btn" data-go="settings">Einstellungen</button>
+    <button class="btn" data-go="help">Steuerung</button>
+    <button class="btn" data-go="credits">Mitwirkende</button>
+  </nav>
+</main>
+
+<section id="pause">
+  <h2>Pause</h2>
+  <nav>
+    <button class="btn pri" data-go="play">Weiterfahren</button>
+    <button class="btn" data-go="map">Karte</button>
+    <button class="btn" data-go="activities">Aktivitäten</button>
+    <button class="btn" data-go="home">Mein Auto herbringen</button>
+    <button class="btn" data-go="garage">Garage</button>
+    <button class="btn" data-go="leave">Aufgabe abbrechen</button>
+    <button class="btn" data-go="settings">Einstellungen</button>
+    <button class="btn" data-go="help">Steuerung</button>
+    <button class="btn" data-go="credits">Mitwirkende</button>
+  </nav>
+</section>
+
+<section id="mapview" class="off"><canvas id="bigmap" aria-label="Karte von Valdora"></canvas><div id="mapinfo"></div><div id="maptools"><button id="zin" aria-label="Vergrößern">+</button><button id="zout" aria-label="Verkleinern">−</button><button data-go="play">Schließen</button></div></section>
+
+<section id="panel" class="off" role="dialog" aria-labelledby="ptitle"><header><h2 id="ptitle"></h2><button id="pclose" data-go="close" aria-label="Schließen"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header><div id="pbody"></div></section>
+
+<div id="fade"></div>
+<div id="load"><h1>VALDORA</h1><div id="bar"><i></i></div><p id="loadt">Wird geladen</p></div>
+<noscript>VALDORA braucht JavaScript.</noscript>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
