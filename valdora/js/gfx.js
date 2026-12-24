@@ -91,7 +91,7 @@ float gCascade(float far){ vec3 p; float w=1.,s=0.,a;
  { float bk=saturate(-dot(geometryNormal,directLight.direction)*.55+.3),vs=pow(saturate(dot(-geometryViewDir,directLight.direction)),5.); reflectedLight.directDiffuse+=directLight.color*diffuseColor.rgb*vec3(1.02,1.2,.45)*(bk*.42+vs*1.4)*G_LEAF*.318; }
  #endif
  #ifdef USE_FOG
- if(uHeadI>0.){ for(int i=0;i<2;i++){ vec3 L=uHeadP[i]-vGW; float d=length(L); L/=d; float c=dot(-L,uHeadD); float att=smoothstep(.82,.975,c)*(.35+.65*smoothstep(.95,.995,c))*uHeadI/(d*d*.018+2.)*smoothstep(150.,30.,d)*smoothstep(.12,-.02,-L.y); if(att>.002){ directLight.direction=normalize((viewMatrix*vec4(L,0.)).xyz); directLight.color=vec3(1.,.95,.86)*att; RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight); } } }
+ if(uHeadI>0.){ for(int i=0;i<2;i++){ vec3 L=uHeadP[i]-vGW; float d=length(L); L/=d; float c=dot(-L,uHeadD); float att=smoothstep(.70,.975,c)*(.35+.65*smoothstep(.95,.995,c))*uHeadI*.42*(.25+.75*smoothstep(1.,14.,d))/(1.+d*d*.0016)*smoothstep(170.,40.,d)*(.10+.90*smoothstep(.05,-.012,-L.y)); if(att>.002){ directLight.direction=normalize((viewMatrix*vec4(L+vec3(0.,.32,0.),0.)).xyz); directLight.color=vec3(1.,.95,.86)*att*38.; RE_Direct(directLight,geometryPosition,geometryNormal,geometryViewDir,geometryClearcoatNormal,material,reflectedLight); } } }
  #endif
 #endif
 ` + src.slice(b);
@@ -116,7 +116,7 @@ const PRE = {
   morning: { sky: 'morning', sunU: .5933, M: 8, el: 13, az: [.93, -.36], hor: [1, 0, 0], sun: [1, .74, .47], I: 7.4, amb: 1.10, fogC: [.50, .60, .72], fogS: [1.12, .86, .60], fog: [.0010, .013, .00005, 20], exp: .96, night: 0 },
   day:     { sky: 'day', sunU: .595, M: 8, el: 46, az: [.2, .98], hor: [0, 1, 0], sun: [1, .95, .86], I: 9.6, amb: 1.12, fogC: [.60, .74, .94], fogS: [1.15, 1.08, .98], fog: [.0007, .012, .000075, 10], exp: .66, night: 0 },
   sunset:  { sky: 'sunset', sunU: .5997, M: 12, el: 6.5, az: [-.94, .34], hor: [0, 0, 1], sun: [1, .50, .22], I: 8, amb: .62, fogC: [.62, .50, .60], fogS: [2.5, 1.2, .55], fog: [.0010, .013, .00007, 15], exp: .72, night: .25 },
-  night:   { sky: 'night', sunU: .6228, M: 7, el: 24, az: [.93, -.36], hor: [1, 0, 0], sun: [.55, .68, 1], I: .42, amb: .05, fogC: [.030, .042, .066], fogS: [.07, .10, .14], fog: [.0014, .014, .00008, 15], exp: 1.5, night: 1 },
+  night:   { sky: 'night', sunU: .6228, M: 7, el: 24, az: [.93, -.36], hor: [1, 0, 0], sun: [.55, .68, 1], I: .46, amb: .085, fogC: [.030, .042, .066], fogS: [.07, .10, .14], fog: [.0014, .014, .00008, 15], exp: 1.5, night: 1 },
   rain:    { sky: 'rain', sunU: .5917, M: 8, el: 32, az: [.2, .98], hor: [0, 1, 0], sun: [.9, .95, 1], I: 2.0, amb: .72, fogC: [.58, .64, .70], fogS: [.72, .76, .80], fog: [.0034, .008, .00026, 30], exp: .84, night: .12 },
 };
 const KEYS = [[0, 'night'], [4.8, 'night'], [6.6, 'morning'], [10.5, 'morning'], [12, 'day'], [16.6, 'day'], [18.4, 'sunset'], [20.4, 'sunset'], [21.8, 'night'], [24, 'night']];
@@ -184,7 +184,7 @@ export class Gfx {
     // the sun swings between presets; it dips below the horizon while switching to the moon
     let el = mix('el'); const az0 = Math.atan2(A.az[1], A.az[0]), az1 = Math.atan2(B.az[1], B.az[0]); let da = az1 - az0; while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; const flip = (a === 'night') !== (b === 'night'); let az = flip ? (m < .5 ? az0 : az1) : az0 + da * m; let I = mix('I'); if (flip) { const q = Math.abs(m - .5) * 2; el = Math.max(2.5, (m < .5 ? A : B).el * (.35 + .65 * q)); I = (m < .5 ? A : B).I * smooth(0, .8, q); }
     const e = el * Math.PI / 180; G.uSunDir.value.set(Math.cos(az) * Math.cos(e), Math.sin(e), Math.sin(az) * Math.cos(e)); G.uSunEl.value = e; const hw = mv('hor'); G.uHorW.value.set(...hw);
-    I = mr(I, R.I * dim); const sc = mrv(flip ? (m < .5 ? A : B).sun : mv('sun'), R.sun); this.lights?.forEach((l, i) => { l.color.setRGB(...sc, THREE.LinearSRGBColorSpace); l.intensity = i ? 0 : I; });
+    I = mr(I, R.I * dim) * (1 - .85 * rk * smooth(.5, 1, nightK)); const sc = mrv(flip ? (m < .5 ? A : B).sun : mv('sun'), R.sun); this.lights?.forEach((l, i) => { l.color.setRGB(...sc, THREE.LinearSRGBColorSpace); l.intensity = i ? 0 : I; });
     const fc = mrv(mv('fogC'), R.fogC.map(v => v * dim)), fs = mrv(mv('fogS'), R.fogS.map(v => v * dim)), f = mrv(mv('fog'), R.fog); G.uFogC.value.set(...fc); G.uFogS.value.set(...fs); G.uFog.value.set(...f); this.exposure = mr(mix('exp'), lerp(R.exp, 1.5, smooth(.3, 1, nightK))); G.uNight.value = Math.max(nightK, rk * .15); this.sunI = I;
     if (!this.skyU || !tA?.isTexture || !tB?.isTexture) return;
     const u = this.skyU, azs = p => Math.atan2(p.az[1], p.az[0]); let sB = B, mm = m, tb = tB; if (rk > .01 && this.skies.rain?.isTexture) { if (m < .5) { sB = R; tb = this.skies.rain; mm = rk; } else { A = R; mm = 1 - rk; u.sA.value = this.skies.rain; } } u.sA.value = A === R ? this.skies.rain : tA; u.sB.value = tb; u.uMix.value = mm; const pv = (v, p) => v.set(p.sunU, azs(p), p.M, p === R ? R.amb * dim : p.amb); pv(u.pA.value, A); pv(u.pB.value, sB); u.uSunC.value.set(...sc).multiplyScalar(I / 8 * (1 - rk));

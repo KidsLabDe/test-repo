@@ -211,7 +211,7 @@ for (const b of B) { // level the ground under each house
 log(B.length, 'buildings');
 
 // courtyards: grass and gardens inside the city blocks, paving only near streets and yards
-for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const x = -HALF + (i + .5) * 8, z = -HALF + (j + .5) * 8, k = j * M + i; if (ctl[k * 4 + 2] < 128 || z > 1500 || inLand(x, z, 12) || Math.abs(x + 125) < 62 && Math.abs(z - 1330) < 62) continue; if (rdAt(x, z) > 27) { ctl[k * 4 + 2] = 0; ctl[k * 4] = 40; } }
+for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) { const x = -HALF + (i + .5) * 8, z = -HALF + (j + .5) * 8, k = j * M + i; if (ctl[k * 4 + 2] < 128 && z < 1560 && rdAt(x, z) > 13 && !inLand(x, z, 12)) { ctl[k * 4 + 2] = 0; continue; } if (ctl[k * 4 + 2] < 128 || z > 1500 || inLand(x, z, 12) || Math.abs(x + 125) < 62 && Math.abs(z - 1330) < 62) continue; if (rdAt(x, z) > (x < -512 || x > 1014 || z < 688 ? 5 : 27)) { ctl[k * 4 + 2] = 0; ctl[k * 4] = 40; } }
 
 /* ---------- trees, bushes rows ---------- */
 log('trees'); const TR = []; // x,z,type,scale,rot,tint   0 oak 1 oak2 2 birch 3 fir 4 fir2 5 umbrella pine 6 cypress 7 palm 8 vine
