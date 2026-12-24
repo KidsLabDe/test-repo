@@ -1,7 +1,7 @@
 // Buildings and landmarks: one material with procedural facades (recessed windows, shutters, shopfronts, rooms behind glass).
 import * as THREE from 'three';
-import { GLTFLoader } from '../vendor/GLTFLoader.js';
-import { clamp, lerp, rng, loadBuffer } from './util.js';
+import { loadModel } from './models.js';
+import { clamp, lerp, rng } from './util.js';
 import { W, terrainY, waterY, addCollider, addDeck, baseY } from './world.js';
 import { G, Q, bindG } from './gfx.js'; import { Build, canvasTex } from './geo.js'; import { Scatter } from './scatter.js'; import { loadLayers } from './terrain.js';
 
@@ -15,7 +15,7 @@ const SCOL = ['#7a2f22', '#c98a2b', '#2f5f3a', '#1f7a4a', '#5a1f28', '#d46a86', 
 export class City {
   constructor(gfx) { this.gfx = gfx; this.tiles = new Map(); this.anim = []; }
   async load() {
-    [this.tA, this.tN] = await loadLayers(this.gfx, ['plaster', 'stone', 'roofc', 'roofg', 'concrete', 'cobble'], Math.min(512, Q.tex)); const L = new GLTFLoader(); [this.bench, this.cafe] = await Promise.all(['bench', 'cafe'].map(n => loadBuffer(`assets/mdl/${n}.glb`).then(b => L.parseAsync(b, ''))));
+    [this.tA, this.tN] = await loadLayers(this.gfx, ['plaster', 'stone', 'roofc', 'roofg', 'concrete', 'cobble'], Math.min(512, Q.tex)); [this.bench, this.cafe] = await Promise.all(['bench', 'cafe'].map(n => loadModel(`assets/mdl/${n}.glb`)));
     this.sign = canvasTex(1024, 1024, (c, w, h) => {
       SIGNS.forEach((s, i) => { c.fillStyle = SCOL[i]; c.fillRect(0, i * 64, 512, 64); c.fillStyle = '#f6efdf'; c.font = `${i % 3 ? '700' : 'italic 700'} 40px ${i % 2 ? 'Georgia,serif' : '"Trebuchet MS",Verdana,sans-serif'}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s, 256, i * 64 + 34, 480); });
       const ad = (i, a, b, t1, t2, f) => { const y = i * 256, g = c.createLinearGradient(512, y, 1024, y + 256); g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(512, y, 512, 256); c.save(); c.beginPath(); c.rect(512, y, 512, 256); c.clip(); f(y); c.restore(); c.fillStyle = '#fff'; c.textAlign = 'left'; c.font = '800 58px "Trebuchet MS",Verdana,sans-serif'; c.fillText(t1, 540, y + 150, 460); c.font = '400 28px "Trebuchet MS",Verdana,sans-serif'; c.fillText(t2, 542, y + 204, 460); };

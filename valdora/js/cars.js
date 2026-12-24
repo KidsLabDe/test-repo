@@ -1,7 +1,7 @@
 // Vehicles: the GT3 RS (glTF, three levels of detail) and procedurally lofted traffic cars, all drawn instanced.
 import * as THREE from 'three';
-import { GLTFLoader } from '../vendor/GLTFLoader.js';
-import { clamp, lerp, smooth, rng, loadBuffer } from './util.js';
+import { loadModel } from './models.js';
+import { clamp, lerp, smooth, rng } from './util.js';
 import { G, Q, bindG } from './gfx.js'; import { Build, canvasTex } from './geo.js';
 
 const V3 = THREE.Vector3, M4 = THREE.Matrix4;
@@ -63,7 +63,7 @@ function skin(S) { // two canvases: colour, and masks (r paint, g lamp: 1 head /
 
 export class Cars {
   constructor(gfx) { this.gfx = gfx; this.all = []; this.sets = {}; }
-  async load() { const b = await loadBuffer('assets/mdl/gt3rs.glb'); this.gltf = await new GLTFLoader().parseAsync(b, ''); }
+  async load() { this.gltf = await loadModel('assets/mdl/gt3rs.glb'); }
   /* shared shader pieces: iC colour, iL lamps (brake, reverse, light, blink), iD damage flag */
   patch(m, o) {
     const S = o.body, D = this.dents ||= { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 0, 0)) }; m.onBeforeCompile = sh => {
