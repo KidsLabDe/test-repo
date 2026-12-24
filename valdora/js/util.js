@@ -26,15 +26,14 @@ export function makeNoise() {
 
 /* ---- loading with progress ---- */
 export const progress = { done: 0, total: 1, cb: null, add(n) { this.done += n; this.cb && this.cb(this.done / this.total); } };
-export async function gunzip(url) {
-  const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status);
-  const buf = await r.arrayBuffer(), b = new Uint8Array(buf); progress.add(buf.byteLength);
-  if (b[0] !== 0x1f || b[1] !== 0x8b) return b; // the server already unpacked it
-  return new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+async function loadJson(url) { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); const t = await r.text(); progress.add(t.length); return JSON.parse(t); }
+const base64 = s => { if (Uint8Array.fromBase64) return Uint8Array.fromBase64(s); const b = atob(s), o = new Uint8Array(b.length); for (let i = 0; i < o.length; i++) o[i] = b.charCodeAt(i); return o; };
+export async function loadBytes(url) { // written by packBytes() in tools/pack.mjs
+  const d = await loadJson(url), z = base64(d.z), o = new Uint8Array(d.n); for (let i = 0, k = 0; i < z.length; i++) if (z[i]) o[k++] = z[i]; else k += z[++i]; return o;
 }
 export async function loadImage(url, size) {
   const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); const b = await r.blob(); progress.add(b.size);
   const o = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }; if (size) { o.resizeWidth = size[0]; o.resizeHeight = size[1]; o.resizeQuality = 'high'; }
   return createImageBitmap(b, o);
 }
-export async function loadBuffer(url) { const r = await fetch(url); if (!r.ok) throw new Error(url + ' ' + r.status); const b = await r.arrayBuffer(); progress.add(b.byteLength); return b; }
+export { loadJson, base64 };

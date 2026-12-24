@@ -63,7 +63,7 @@ function skin(S) { // two canvases: colour, and masks (r paint, g lamp: 1 head /
 
 export class Cars {
   constructor(gfx) { this.gfx = gfx; this.all = []; this.sets = {}; }
-  async load() { this.gltf = await loadModel('assets/mdl/gt3rs.glb'); }
+  async load() { this.gltf = await loadModel('assets/mdl/gt3rs.json'); }
   /* shared shader pieces: iC colour, iL lamps (brake, reverse, light, blink), iD damage flag */
   patch(m, o) {
     const S = o.body, D = this.dents ||= { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 0, 0)) }; m.onBeforeCompile = sh => {

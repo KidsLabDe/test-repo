@@ -1,13 +1,13 @@
 // World data: heightmap, road network, spatial queries for physics, collision shapes.
-import { gunzip, clamp, lerp, smooth } from './util.js';
+import { loadBytes, loadJson, clamp, lerp, smooth } from './util.js';
 import { ROAD, FLAG } from './roadtypes.js';
 
 export const W = { ready: false };
 const undelta = (b, n, ch) => { const o = new Uint8Array(n * n * ch); let q = 0; for (let c = 0; c < ch; c++) { let p = 0; for (let k = 0; k < n * n; k++) { p = (p + b[q++]) & 255; o[k * ch + c] = p; } } return o; };
 
 export async function loadWorld(base) {
-  const [hb, cb, ob, fb, tb, wb] = await Promise.all(['height', 'ctl', 'horizon', 'far', 'trees', 'world'].map(n => gunzip(base + n + '.bin')));
-  const w = JSON.parse(new TextDecoder().decode(wb)); Object.assign(W, w); const N = w.n; W.half = w.size / 2;
+  const [w, hb, cb, ob, fb, tb] = await Promise.all([loadJson(base + 'world.json'), ...['height', 'ctl', 'horizon', 'far', 'trees'].map(n => loadBytes(base + n + '.json'))]);
+  Object.assign(W, w); const N = w.n; W.half = w.size / 2;
   const q = new Uint16Array(N * N), H = W.H = new Float32Array(N * N); let k = 0;
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++, k++) { const z = hb[k] | hb[N * N + k] << 8, d = (z >>> 1) ^ -(z & 1); const a = i ? q[k - 1] : 0, b = j ? q[k - N] : 0, c = i && j ? q[k - N - 1] : 0; q[k] = (i && j ? a + b - c : i ? a : b) + d; H[k] = w.h0 + q[k] * w.hs; }
   W.ctlMap = undelta(cb, w.ctl, 4); W.horMap = undelta(ob, w.hor, 4); W.farH = new Int16Array(fb.buffer, fb.byteOffset, w.far[0] ** 2);

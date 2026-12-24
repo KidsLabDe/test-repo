@@ -1,6 +1,6 @@
 // Bakes the VALDORA open world: terrain, road network, buildings, trees, rocks, minimap relief.
 // Run: node tools/bake-world.mjs [debug.png]   (needs `sharp` only for the images)
-import fs from 'fs'; import path from 'path'; import zlib from 'zlib'; import { createRequire } from 'module'; import { ROAD, LAND } from '../js/roadtypes.js';
+import fs from 'fs'; import path from 'path'; import { packBytes } from './pack.mjs'; import { createRequire } from 'module'; import { ROAD, LAND } from '../js/roadtypes.js';
 const OUT = path.join(path.dirname(new URL(import.meta.url).pathname), '../assets/world/');
 let sharp = null; for (const p of [import.meta.url, process.env.SHARP_FROM || '']) { try { sharp = createRequire(p)('sharp'); break; } catch {} }
 const T0 = Date.now(), log = (...a) => console.log(((Date.now() - T0) / 1000).toFixed(1) + 's', ...a);
@@ -244,17 +244,17 @@ const HM = 512, hor = new Uint8Array(HM * HM * 4); { const dirs = [[.93, -.36], 
 const FN = 257, far = new Int16Array(FN * FN); for (let j = 0; j < FN; j++) for (let i = 0; i < FN; i++) { const x = -14000 + i * 28000 / (FN - 1), z = -14000 + j * 28000 / (FN - 1); let h; const inside = Math.abs(x) < HALF - 90 && Math.abs(z) < HALF - 90; const sea = ss(1500, 2600, z - ss(3000, 7000, Math.abs(x)) * 5200 * (x < 0 ? .9 : 1)); const R = Math.max(Math.abs(x), Math.abs(z)); h = 60 + 1900 * ss(2600, 9000, R) * ridge(x * .00021 + 5, z * .00021 + 2, 7) + 300 * fbm(x * .0005, z * .0005, 5) * ss(3000, 6000, R) + 180 * ss(3000, 5000, -z) + 700 * ridge(x * .0008, z * .0008) * ss(3200, 5200, Math.max(-z, Math.abs(x) - 800)); h = lerp(h, -60, sea); const od = Math.max(Math.abs(x) - HALF, Math.abs(z) - HALF); if (!inside && od < 2600) { let e = 0, w = 0; const rr = Math.max(0, od) * .55; for (let a = -4; a <= 4; a++) for (let c = -1; c <= 1; c++) { const q = 1 - Math.abs(a) / 5; e += q * at(H, clamp(x + a * rr * .25, -HALF, HALF - 5), clamp(z + (Math.abs(x) > HALF ? a : c) * rr * .25, -HALF, HALF - 5)); w += q; } h = lerp(e / w + ss(0, 700, od) * 220 * (ridge(x * .0012 + 3, z * .0012 + 9) - .35) * ss(90, 300, e / w), h, ss(150, 2600, od)); } far[j * FN + i] = inside ? -400 : h; }
 
 /* ---------- write ---------- */
-log('write'); fs.mkdirSync(OUT, { recursive: true }); const gz = (n, b) => { const z = zlib.gzipSync(b, { level: 9 }); fs.writeFileSync(OUT + n, z); log(n, (z.length / 1024 | 0) + ' KB'); };
-{ const q = new Uint16Array(N * N); for (let k = 0; k < N * N; k++) q[k] = clamp(Math.round((H[k] + 64) / .025), 0, 65535); const o = Buffer.alloc(N * N * 2); let k = 0; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++, k++) { const a = i ? q[k - 1] : 0, b = j ? q[k - N] : 0, c = i && j ? q[k - N - 1] : 0, d = (q[k] - (i && j ? a + b - c : i ? a : b)) & 65535, zz = ((d << 1) ^ (d & 32768 ? 65535 : 0)) & 65535; o[k] = zz & 255; o[N * N + k] = zz >> 8; } gz('height.bin', o); }
-gz('ctl.bin', Buffer.from([0, 1, 2, 3].flatMap(c => { const o = new Uint8Array(M * M); let p = 0; for (let k = 0; k < M * M; k++) { const v = ctl[k * 4 + c]; o[k] = v - p; p = v; } return [...o]; })));
-gz('horizon.bin', Buffer.from([0, 1, 2, 3].flatMap(c => { const o = new Uint8Array(HM * HM); let p = 0; for (let k = 0; k < HM * HM; k++) { const v = hor[k * 4 + c]; o[k] = v - p; p = v; } return [...o]; })));
-gz('far.bin', Buffer.from(far.buffer));
-TR.sort((a, b) => ((a[1] / 128 | 0) - (b[1] / 128 | 0)) || a[0] - b[0]); { const n = TR.length, o = Buffer.alloc(n * 8); TR.forEach(([x, z, t, s, r, c], i) => { o.writeUInt16LE(clamp(Math.round((x + HALF) * 10), 0, 65535), i * 2); o.writeUInt16LE(clamp(Math.round((z + HALF) * 10), 0, 65535), n * 2 + i * 2); o[n * 4 + i] = t; o[n * 5 + i] = clamp(s * 100, 0, 255); o[n * 6 + i] = r * 255; o[n * 7 + i] = clamp(c) * 255; }); gz('trees.bin', o); }
+log('write'); fs.mkdirSync(OUT, { recursive: true }); const put = (n, b) => { const z = typeof b === 'string' ? b : packBytes(b); fs.writeFileSync(OUT + n + '.json', z); log(n, (z.length / 1024 | 0) + ' KB'); };
+{ const q = new Uint16Array(N * N); for (let k = 0; k < N * N; k++) q[k] = clamp(Math.round((H[k] + 64) / .025), 0, 65535); const o = Buffer.alloc(N * N * 2); let k = 0; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++, k++) { const a = i ? q[k - 1] : 0, b = j ? q[k - N] : 0, c = i && j ? q[k - N - 1] : 0, d = (q[k] - (i && j ? a + b - c : i ? a : b)) & 65535, zz = ((d << 1) ^ (d & 32768 ? 65535 : 0)) & 65535; o[k] = zz & 255; o[N * N + k] = zz >> 8; } put('height', o); }
+put('ctl', Buffer.from([0, 1, 2, 3].flatMap(c => { const o = new Uint8Array(M * M); let p = 0; for (let k = 0; k < M * M; k++) { const v = ctl[k * 4 + c]; o[k] = v - p; p = v; } return [...o]; })));
+put('horizon', Buffer.from([0, 1, 2, 3].flatMap(c => { const o = new Uint8Array(HM * HM); let p = 0; for (let k = 0; k < HM * HM; k++) { const v = hor[k * 4 + c]; o[k] = v - p; p = v; } return [...o]; })));
+put('far', Buffer.from(far.buffer));
+TR.sort((a, b) => ((a[1] / 128 | 0) - (b[1] / 128 | 0)) || a[0] - b[0]); { const n = TR.length, o = Buffer.alloc(n * 8); TR.forEach(([x, z, t, s, r, c], i) => { o.writeUInt16LE(clamp(Math.round((x + HALF) * 10), 0, 65535), i * 2); o.writeUInt16LE(clamp(Math.round((z + HALF) * 10), 0, 65535), n * 2 + i * 2); o[n * 4 + i] = t; o[n * 5 + i] = clamp(s * 100, 0, 255); o[n * 6 + i] = r * 255; o[n * 7 + i] = clamp(c) * 255; }); put('trees', o); }
 const r1 = v => +v.toFixed(1), r2 = v => +v.toFixed(2), r3 = v => +v.toFixed(3);
 const world = { size: HALF * 2, n: N, cell: CELL, h0: -64, hs: .025, ctl: M, hor: HM, far: [FN, 28000], lake: { level: LAKE, x: LC.x, z: LC.z, a: LC.a, b: LC.b }, river: RIVER.map((p, i) => [...p, r2(riverLevel(i / (RIVER.length - 1)))]),
   nodes: Object.values(nodes).map(n => ({ id: n.id, x: r2(n.x), z: r2(n.z), y: r2(n.y), arms: n.arms.map(a => [a.k, a.end, r3(a.a), r2(a.t)]) })),
   edges: edges.map(e => ({ a: e.a, b: e.b, t: e.type, len: r2(e.len), t0: r2(e.t0), t1: r2(e.t1), p: e.p.flatMap(([x, z], i) => [r2(x), r2(e.h[i]), r2(z)]), f: [...e.f] })), buildings: B.map(b => [r1(b[0]), r1(b[1]), r2(b[2]), r3(b[3]), r1(b[4]), r1(b[5]), b[6], b[7], b[8], r2(b[9])]), land: land.map(l => ({ ...l, x: r2(l.x), z: r2(l.z), y: r2(l.y), rot: r3(l.rot) })), rocks: RK.filter(r => !inLand(r[0], r[2], 5)).map(r => [r1(r[0]), r1(r[1]), r1(r[2]), r[3], r2(r[4]), r2(r[5]), r2(r[6])]) };
-gz('world.bin', Buffer.from(JSON.stringify(world)));
+put('world', JSON.stringify(world));
 
 /* ---------- minimap relief ---------- */
 if (sharp) {

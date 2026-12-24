@@ -52,11 +52,12 @@ Am Handy: links wischen zum Lenken (oder Pfeiltasten, siehe Einstellungen), rech
 | `js/world.js`, `terrain.js`, `roads.js`, `city.js`, `plants.js`, `scatter.js`, `cars.js`, `people.js` | Welt und Modelle |
 | `tools/bake-world.mjs` | erzeugt die Weltdaten in `assets/world` neu |
 | `tools/make-gt3rs.mjs` | baut das GT3-RS-Modell aus dem Ausgangsmodell |
+| `tools/pack.mjs` | wandelt GLB-Modelle in JSON und WebP um, damit jeder Webserver sie ausliefert |
 | `tools/dev.html` | Testansicht für einzelne Kamerapositionen |
 
 ## Lizenzen
 
-- **GT3 RS** (`assets/mdl/gt3rs.glb`): umgebaut aus [„(FREE) Porsche 911 Carrera 4S“](https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf)
+- **GT3 RS** (`assets/mdl/gt3rs.json`): umgebaut aus [„(FREE) Porsche 911 Carrera 4S“](https://sketchfab.com/3d-models/free-porsche-911-carrera-4s-d01b254483794de3819786d93e0e1ebf)
   von [Karol Miklas](https://sketchfab.com/karolmiklas), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
   Geändert wurden unter anderem Heckflügel, Front, Schweller, Hauben, Felgen und Beschriftung. Das geänderte Modell steht unter derselben Lizenz.
 - **Texturen, Himmel, Felsen, Pflanzen**: [Poly Haven](https://polyhaven.com), CC0
