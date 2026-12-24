@@ -8,7 +8,12 @@
 <meta name="theme-color" content="#0d1418">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="css/game.css">
-<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<script>
+// Never leave the loading screen without a word: shows why the game code did not start.
+{ let told = false; const tell = t => { const l = document.getElementById('loadt'); if (told || window.valdoraRuns || !l) return; told = true; l.textContent = 'VALDORA konnte nicht starten: ' + t; document.getElementById('load').classList.add('err'); };
+  addEventListener('error', e => { const el = e.target; if (el && el.tagName === 'SCRIPT') tell('Der Spielcode kam nicht an. Bitte die Seite neu laden.'); else if (e.message) tell(e.message + (e.filename ? ' (' + e.filename.split('/').pop().split('?')[0] + ':' + e.lineno + ')' : '')); }, true);
+  setTimeout(() => tell('Der Spielcode kam nach 30 Sekunden nicht an. Bitte die Seite neu laden.'), 30000); }
+</script>
 </head>
 <body data-screen="load">
 <canvas id="world" aria-label="Spielwelt"></canvas>

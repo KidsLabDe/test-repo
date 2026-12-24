@@ -1,5 +1,5 @@
 // Buildings and landmarks: one material with procedural facades (recessed windows, shutters, shopfronts, rooms behind glass).
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { loadModel } from './models.js';
 import { clamp, lerp, rng } from './util.js';
 import { W, terrainY, waterY, addCollider, addDeck, baseY } from './world.js';

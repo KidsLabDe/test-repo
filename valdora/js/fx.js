@@ -1,5 +1,5 @@
 // Smoke, dust, spray, sparks, skid marks, rain streaks, mission markers and headlight cones.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { clamp, lerp, rng } from './util.js'; import { G, Q, bindG } from './gfx.js';
 const V3 = THREE.Vector3;
 export class Fx {

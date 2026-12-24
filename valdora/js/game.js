@@ -1,5 +1,5 @@
 // VALDORA – main loop, player, cameras, game rules.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { clamp, lerp, smooth, damp, wrapPi, progress } from './util.js'; import { Gfx, G, Q, setTier } from './gfx.js'; import { loadWorld, W, ground, waterY, route, nearAny, forColliders, terrainY, ctlAt } from './world.js'; import { Terrain } from './terrain.js'; import { Roads, edgeAt } from './roads.js'; import { Plants } from './plants.js'; import { City } from './city.js'; import { Cars, TYPES, PAINTS } from './cars.js'; import { scatters } from './scatter.js';
 import { Vehicle, env } from './drive.js'; import { Life } from './life.js'; import { People, HERO, randomLook } from './people.js'; import { Fx } from './fx.js'; import { Input } from './input.js'; import { Sound } from './audio.js'; import { Missions } from './missions.js'; import { Hud } from './hud.js';
 
@@ -121,4 +121,4 @@ class Game {
   }
 }
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _e = new THREE.Euler(), _m = new THREE.Matrix4();
-const game = new Game(); if (P.has('dev')) window.game = game; game.load().catch(e => { console.error(e); $('#loadt').textContent = 'VALDORA konnte nicht starten: ' + (/webgl/i.test(e.message) ? 'Dieser Browser unterstützt kein WebGL 2.' : e.message); $('#load').classList.add('err'); });
+window.valdoraRuns = true; const game = new Game(); if (P.has('dev')) window.game = game; game.load().catch(e => { console.error(e); $('#loadt').textContent = 'VALDORA konnte nicht starten: ' + (/webgl/i.test(e.message) ? 'Dieser Browser unterstützt kein WebGL 2.' : e.message); $('#load').classList.add('err'); });

@@ -1,5 +1,5 @@
 // Trees (procedural skeletons + scanned twig cards, two LODs + baked impostors), undergrowth, rocks.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { loadModel } from './models.js';
 import { clamp, lerp, rng, hash2, smooth, loadImage } from './util.js';
 import { W, terrainY, baseY, ctlAt, waterY } from './world.js';

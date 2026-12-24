@@ -1,5 +1,5 @@
 // Many static props: instances sit in a coarse grid, only those near the camera are uploaded.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { W } from './world.js';
 const C = 96;
 export const scatters = [];

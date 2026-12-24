@@ -1,5 +1,5 @@
 // Pedestrians and the player on foot: one instanced low-poly body, animated in the vertex shader.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { clamp, rng } from './util.js'; import { bindG, Q } from './gfx.js'; import { Build } from './geo.js';
 
 const SKIN = [[.62, .40, .28], [.50, .31, .20], [.34, .20, .12], [.70, .48, .36], [.20, .11, .07]], HAIR = [[.03, .02, .015], [.10, .055, .025], [.28, .17, .07], [.36, .34, .32], [.18, .05, .02]];

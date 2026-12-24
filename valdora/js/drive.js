@@ -1,5 +1,5 @@
 // Vehicle dynamics: rigid body on four raycast wheels, engine, gearbox, tyres, collisions.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { clamp, lerp, smooth } from './util.js';
 import { W, ground, waterY, forColliders, terrainY } from './world.js';
 import { TYPES } from './cars.js';

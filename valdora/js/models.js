@@ -1,6 +1,6 @@
 // Models: glTF with its geometry as base64 in one JSON file, pictures beside it (made by tools/pack.mjs).
 // Pictures go through <img>, because strict page rules (CSP connect-src) forbid fetching blob: URLs.
-import { TextureLoader } from 'three'; import { GLTFLoader } from '../vendor/GLTFLoader.js'; import { loadJson, base64 } from './util.js';
+import { TextureLoader } from '../vendor/three.module.min.js'; import { GLTFLoader } from '../vendor/GLTFLoader.js'; import { loadJson, base64 } from './util.js';
 const L = new GLTFLoader(); L.register(parser => { const t = parser.textureLoader = new TextureLoader(); t.setCrossOrigin(undefined); return { name: 'valdora_images' }; });
 export async function loadModel(url) {
   const { gltf, bin } = await loadJson(url), geo = base64(bin), txt = new TextEncoder().encode(JSON.stringify(gltf)), jl = txt.length + 3 & ~3, buf = new ArrayBuffer(28 + jl + geo.length), v = new DataView(buf), b = new Uint8Array(buf);

@@ -1,4 +1,4 @@
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { Gfx, G, Q, setTier } from '../js/gfx.js'; import { loadWorld, W, terrainY, ground } from '../js/world.js'; import { Terrain } from '../js/terrain.js'; import { Roads } from '../js/roads.js'; import { Plants } from '../js/plants.js'; import { City } from '../js/city.js'; import { Cars, TYPES, PAINTS, trafficColor } from '../js/cars.js'; import { scatters } from '../js/scatter.js';
 const P = new URLSearchParams(location.search); setTier(P.get('q') || 'high'); if (P.has('msaa')) Q.msaa = +P.get('msaa'); const gfx = new Gfx(document.getElementById('world')); window.V = { gfx, W, G, Q, THREE, terrainY, ground, scatters };
 await loadWorld('assets/world/'); await gfx.initShared(); gfx.initLights(); gfx.initSky(); gfx.hour = +(P.get('h') || 8.2); await gfx.preload(); gfx.setTime(gfx.hour);

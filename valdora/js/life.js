@@ -1,5 +1,5 @@
 // Everything that moves on its own: traffic, parked cars, pedestrians, police and race opponents.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { clamp, lerp, smooth, damp, wrapPi, rng, hash2 } from './util.js';
 import { G, Q } from './gfx.js'; import { W, ground, route, waterY } from './world.js'; import { edgeAt, lightState } from './roads.js';
 import { TYPES, trafficColor } from './cars.js'; import { Vehicle, carCar } from './drive.js'; import { randomLook } from './people.js';

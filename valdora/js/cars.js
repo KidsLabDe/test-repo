@@ -1,5 +1,5 @@
 // Vehicles: the GT3 RS (glTF, three levels of detail) and procedurally lofted traffic cars, all drawn instanced.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { loadModel } from './models.js';
 import { clamp, lerp, smooth, rng } from './util.js';
 import { G, Q, bindG } from './gfx.js'; import { Build, canvasTex } from './geo.js';

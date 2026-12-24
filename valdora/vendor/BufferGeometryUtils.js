@@ -1,3 +1,4 @@
+// three.js r170 BufferGeometryUtils (MIT). Changed for VALDORA: relative import.
 import {
 	BufferAttribute,
 	BufferGeometry,
@@ -9,7 +10,7 @@ import {
 	TriangleStripDrawMode,
 	TrianglesDrawMode,
 	Vector3,
-} from 'three';
+} from './three.module.min.js';
 
 function computeMikkTSpaceTangents( geometry, MikkTSpace, negateSign = true ) {
 

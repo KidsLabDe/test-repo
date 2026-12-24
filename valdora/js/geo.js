@@ -1,5 +1,5 @@
 // Little geometry kit: coloured boxes, cylinders, lofts, merged into one buffer.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 export class Build {
   constructor(extra = []) { this.p = []; this.n = []; this.uv = []; this.c = []; this.i = []; this.extra = {}; for (const [k, s] of extra) this.extra[k] = { s, a: [] }; this.col = [1, 1, 1]; this.M = new THREE.Matrix4(); this.ex = {}; }
   get count() { return this.p.length / 3; }

@@ -1,5 +1,5 @@
 // Renderer: global atmosphere + cascaded shadows for every material, HDR pipeline, sky, time of day.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { clamp, lerp, smooth, loadImage, makeNoise, NOISE_N } from './util.js';
 import { W } from './world.js';
 

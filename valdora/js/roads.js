@@ -1,5 +1,5 @@
 // Road surfaces, junctions, pavements, guard rails, signs, lamps, traffic lights, bridges.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { clamp, lerp, rng, hash2 } from './util.js';
 import { W, addCollider, baseY, terrainY } from './world.js';
 import { ROAD, FLAG } from './roadtypes.js';

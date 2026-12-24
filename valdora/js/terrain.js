@@ -1,5 +1,5 @@
 // CDLOD terrain, sea, lake, river and the distant alps.
-import * as THREE from 'three';
+import * as THREE from '../vendor/three.module.min.js';
 import { clamp, loadImage, smooth } from './util.js';
 import { W, baseY } from './world.js';
 import { G, Q, bindG, GLSL_SSR } from './gfx.js';
